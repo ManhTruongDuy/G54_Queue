@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: queue
+      POSTGRES_USER: queue
+      POSTGRES_PASSWORD: ${QUEUE_DB_PASSWORD:?}
+    volumes:
+      - queue_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U queue -d queue]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    build: .
+    command: ["--migrate", "--seed-demo"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Queue: Host=db;Database=queue;Username=queue;Password=${QUEUE_DB_PASSWORD:?}
+  api:
+    build: .
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:5480:8080"]
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      ConnectionStrings__Queue: Host=db;Database=queue;Username=queue;Password=${QUEUE_DB_PASSWORD:?}
+      Queue__ServiceKey: ${QUEUE_SERVICE_KEY:?}
+      Queue__Devices__1: ${DEVICE_1:?}
+      Queue__Devices__2: ${DEVICE_2:?}
+      Queue__Devices__3: ${DEVICE_3:?}
+      Queue__Devices__4: ${DEVICE_4:?}
+volumes:
+  queue_data:

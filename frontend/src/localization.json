@@ -1,0 +1,72 @@
+{
+  "translations": {
+    "vi": {
+      "kiosk": "Lấy số giao dịch",
+      "board": "Mời khách đến quầy",
+      "rating": "Đánh giá phục vụ",
+      "identifier": "Số điện thoại hoặc CCCD",
+      "choose": "Chọn giao dịch",
+      "issue": "Lấy số",
+      "ticket": "Số thứ tự của bạn",
+      "next": "Hoàn tất",
+      "closed": "Chưa mở quầy",
+      "invalid": "Nhập 10 số điện thoại bắt đầu bằng 0 hoặc 12 số CCCD.",
+      "desk": "Quầy",
+      "wait": "Vui lòng chờ",
+      "noCalls": "Chưa có lượt được gọi",
+      "comment": "Nhận xét (tùy chọn)",
+      "send": "Gửi đánh giá",
+      "skip": "Bỏ qua",
+      "stars": "sao",
+      "unavailable": "Chưa kết nối được hệ thống. Vui lòng thử lại.",
+      "device": "Thiết bị cần được ghép với đúng quầy.",
+      "expired": "Lượt đánh giá đã đóng.",
+      "thanks": "Cảm ơn quý khách",
+      "waitFor": "Theo dõi bảng gọi số tại sảnh.",
+      "full": "Quầy của dịch vụ này chưa mở.",
+      "services": {
+        "deposit": "Nộp tiền mặt",
+        "withdrawal": "Rút tiền mặt",
+        "transfer": "Chuyển tiền",
+        "account": "Mở tài khoản thanh toán",
+        "savings": "Gửi tiết kiệm",
+        "card": "Mở thẻ tín dụng",
+        "advice": "Tư vấn sản phẩm cá nhân"
+      }
+    },
+    "en": {
+      "kiosk": "Get a ticket",
+      "board": "Now serving",
+      "rating": "Rate your visit",
+      "identifier": "Phone or citizen ID",
+      "choose": "Select a service",
+      "issue": "Get ticket",
+      "ticket": "Your ticket",
+      "next": "Done",
+      "closed": "Closed",
+      "invalid": "Enter a 10-digit phone number starting with 0 or a 12-digit ID.",
+      "desk": "Counter",
+      "wait": "Please wait",
+      "noCalls": "No tickets called yet",
+      "comment": "Comment (optional)",
+      "send": "Submit rating",
+      "skip": "Skip",
+      "stars": "stars",
+      "unavailable": "Connection unavailable. Please try again.",
+      "device": "Pair this device with its counter.",
+      "expired": "This rating is closed.",
+      "thanks": "Thank you",
+      "waitFor": "Watch the lobby board for your number.",
+      "full": "This service has no open counter.",
+      "services": {
+        "deposit": "Cash deposit",
+        "withdrawal": "Cash withdrawal",
+        "transfer": "Transfer money",
+        "account": "Open a current account",
+        "savings": "Open a savings deposit",
+        "card": "Apply for a credit card",
+        "advice": "Personal banking advice"
+      }
+    }
+  }
+}
