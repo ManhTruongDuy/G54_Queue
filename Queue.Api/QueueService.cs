@@ -48,11 +48,11 @@ public sealed partial class QueueService(QueueDb db, TimeProvider time)
         await RequireOpen(input.Service, ct);
         var now = time.GetUtcNow();
         var day = DateOnly.FromDateTime(now.ToOffset(TimeSpan.FromHours(7)).DateTime);
-        var tier = await db.Customers.Where(c => c.Phone == identifier || c.Identity == identifier)
-            .Select(c => c.Tier).SingleOrDefaultAsync(ct);
+        var customer = await db.Customers.Where(c => c.Phone == identifier || c.Identity == identifier)
+            .Select(c => new { c.Id, c.Tier }).SingleOrDefaultAsync(ct);
         var sequence = await db.Visits.MaxAsync(v => (int?)v.Sequence, ct) ?? 0;
         var visit = new Visit { Id = Guid.NewGuid(), RequestId = input.RequestId, Day = day,
-            Sequence = sequence + 1, IssuedAt = now, Service = input.Service, OriginalService = input.Service, Priority = tier == "priority" };
+            Sequence = sequence + 1, IssuedAt = now, Service = input.Service, OriginalService = input.Service, Priority = customer?.Tier == "priority", CustomerId = customer?.Id };
         db.Visits.Add(visit);
         Record(visit, "issued");
         return new { visit.Number };
@@ -207,11 +207,13 @@ public sealed partial class QueueService(QueueDb db, TimeProvider time)
 
     public async Task<object> Pending(CancellationToken ct)
     {
-        var visits = await db.Visits.AsNoTracking().Where(v => v.WorkType != null && v.Version > v.SyncedVersion)
+        var visits = await db.Visits.AsNoTracking().Include(v => v.Customer).Where(v => v.WorkType != null && v.Version > v.SyncedVersion)
             .OrderBy(v => v.Id).Take(50).ToListAsync(ct);
         var ids = visits.Select(v => v.Id).ToArray();
         var events = await db.Events.AsNoTracking().Where(e => ids.Contains(e.VisitId)).OrderBy(e => e.Version).ToListAsync(ct);
+        // Name and CIF fill the Work's customer fields. Phone, identity number and membership tier never leave Queue.
         return visits.Select(v => new { v.Id, v.Number, v.WorkOwner, v.WorkType, v.Version,
+            customerName = v.Customer?.Name, customerCif = v.Customer?.Cif,
             events = events.Where(e => e.VisitId == v.Id && e.Version <= v.Version) });
     }
 

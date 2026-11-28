@@ -14,6 +14,9 @@ public sealed class QueueDb(DbContextOptions<QueueDb> options) : DbContext(optio
     {
         model.Entity<Customer>().HasIndex(x => x.Phone).IsUnique();
         model.Entity<Customer>().HasIndex(x => x.Identity).IsUnique();
+        model.Entity<Customer>().Property(x => x.Name).HasMaxLength(200);
+        model.Entity<Customer>().Property(x => x.Cif).HasMaxLength(50);
+        model.Entity<Visit>().HasOne(x => x.Customer).WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.SetNull);
         model.Entity<Desk>().HasIndex(x => x.Employee).IsUnique();
         model.Entity<Visit>().HasIndex(x => x.RequestId).IsUnique();
         model.Entity<Visit>().HasIndex(x => new { x.Day, x.Sequence }).IsUnique();
@@ -29,6 +32,9 @@ public sealed class Customer
     public required string Phone { get; set; }
     public required string Identity { get; set; }
     public required string Tier { get; set; }
+    /// <summary>Display name and CIF copied to the BPMS Work created for this customer's visit.</summary>
+    public string? Name { get; set; }
+    public string? Cif { get; set; }
 }
 
 public sealed class Desk
@@ -57,6 +63,9 @@ public sealed class Visit
     public DateTimeOffset? CalledAt { get; set; }
     public DateTimeOffset? FinishedAt { get; set; }
     public int? Counter { get; set; }
+    /// <summary>Customer matched by the kiosk identifier; null for walk-ins with no customer record.</summary>
+    public int? CustomerId { get; set; }
+    public Customer? Customer { get; set; }
     public Guid? Employee { get; set; }
     public Guid? WorkOwner { get; set; }
     public string? WorkType { get; set; }
