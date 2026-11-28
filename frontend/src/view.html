@@ -1,8 +1,100 @@
-<header><strong>G54 <span>Queue</span></strong><nav aria-label="Language"><button (click)="language('vi')" [class.on]="locale()==='vi'">VI</button><button (click)="language('en')" [class.on]="locale()==='en'">EN</button></nav></header>
-<main>@if(notice();as key){<p class="error" role="alert">{{localization[key]}}</p>}
-@if(mode==='kiosk'){@if(ticket()){<article class="receipt" aria-live="polite"><h1>{{localization.ticket}}</h1><b>{{ticket()}}</b><p>{{localization.waitFor}}</p><button (click)="reset()">{{localization.next}}</button></article>}@else{
-<h1>{{localization.kiosk}}</h1><form (ngSubmit)="issue()"><label for="id">{{localization.identifier}}</label><input id="id" autocomplete="off" inputmode="numeric" maxlength="12" name="identifier" [(ngModel)]="phone" (ngModelChange)="identityChanged()">
-<fieldset><legend>{{localization.choose}}</legend><div class="grid">@for(c of codes;track c){<button type="button" [disabled]="!available().includes(c)||busy()" [attr.aria-pressed]="selected===c" [class.active]="selected===c" (click)="choose(c)">{{localization.services[c]}} @if(!available().includes(c)){<small>{{localization.closed}}</small>}</button>}</div></fieldset>
-<button type="submit" class="primary" [disabled]="busy()||!selected||!phone">{{localization.issue}}</button></form>}}
-@if(mode==='board'){<h1>{{localization.board}}</h1><div class="grid board">@for(b of board();track b.counter){<article><b>{{b.number}}</b><h2>{{localization.desk}} {{b.counter}}</h2></article>}@empty{<p>{{localization.noCalls}}</p>}</div>}
-@if(mode==='rating'){<h1>{{localization.rating}}</h1>@if(prompt();as p){<article><h2>{{p.number}} · {{localization.desk}} {{counter}}</h2><div class="stars">@for(s of [1,2,3,4,5];track s){<button [attr.aria-label]="s+' '+localization.stars" [attr.aria-pressed]="score===s" [class.active]="s<=score" (click)="score=s">★</button>}</div><label for="comment">{{localization.comment}}</label><textarea id="comment" [(ngModel)]="comment" maxlength="1000"></textarea><button class="primary" [disabled]="!score||busy()" (click)="rate(false)">{{localization.send}}</button><button [disabled]="busy()" (click)="rate(true)">{{localization.skip}}</button></article>}@else{<p>{{thanks()?localization.thanks:localization.wait}}</p>}}</main>
+<header>
+  <strong>G54 <span>Queue</span></strong>
+  <nav [attr.aria-label]="localization.language">
+    <button (click)="language('vi')" [class.on]="locale() === 'vi'">VI</button
+    ><button (click)="language('en')" [class.on]="locale() === 'en'">EN</button>
+  </nav>
+</header>
+<main>
+  @if (notice(); as key) {
+    <p class="error" role="alert">{{localization[key]}}</p>
+  }
+  @if (mode === 'kiosk') {
+    @if (ticket()) {
+      <article class="receipt" aria-live="polite">
+        <h1>{{localization.ticket}}</h1>
+        <b>{{ticket()}}</b>
+        <p>{{localization.waitFor}}</p>
+        <button (click)="reset()">{{localization.next}}</button>
+      </article>
+    } @else {
+      <h1>{{localization.kiosk}}</h1>
+      <form (ngSubmit)="issue()">
+        <label for="id">{{localization.identifier}}</label
+        ><input
+          id="id"
+          autocomplete="off"
+          inputmode="numeric"
+          maxlength="12"
+          name="identifier"
+          [(ngModel)]="phone"
+          (ngModelChange)="identityChanged()"
+        />
+        <fieldset>
+          <legend>{{localization.choose}}</legend>
+          <div class="grid">
+            @for (c of codes; track c) {
+              <button
+                type="button"
+                [disabled]="!available().includes(c) || busy()"
+                [attr.aria-pressed]="selected === c"
+                [class.active]="selected === c"
+                (click)="choose(c)"
+              >
+                {{localization.services[c]}}
+                @if (!available().includes(c)) {
+                  <small>{{localization.closed}}</small>
+                }
+              </button>
+            }
+          </div>
+        </fieldset>
+        <button type="submit" class="primary" [disabled]="busy() || !selected || !phone">
+          {{localization.issue}}
+        </button>
+      </form>
+    }
+  }
+  @if (mode === 'board') {
+    <h1>{{localization.board}}</h1>
+    <div class="grid board">
+      @for (b of board(); track b.counter) {
+        <article>
+          <b>{{b.number}}</b>
+          <h2>{{localization.desk}} {{b.counter}}</h2>
+        </article>
+      } @empty {
+        <p>{{localization.noCalls}}</p>
+      }
+    </div>
+  }
+  @if (mode === 'rating') {
+    <h1>{{localization.rating}}</h1>
+    @if (prompt(); as p) {
+      <article>
+        <h2>{{p.number}} · {{localization.desk}} {{counter}}</h2>
+        <div class="stars">
+          @for (s of [1, 2, 3, 4, 5]; track s) {
+            <button
+              [attr.aria-label]="s + ' ' + localization.stars"
+              [attr.aria-pressed]="score === s"
+              [class.active]="s <= score"
+              (click)="score = s"
+            >
+              ★
+            </button>
+          }
+        </div>
+        <label for="comment">{{localization.comment}}</label
+        ><textarea id="comment" [(ngModel)]="comment" maxlength="1000"></textarea
+        ><button class="primary" [disabled]="!score || busy()" (click)="rate(false)">
+          {{localization.send}}</button
+        ><button [disabled]="busy()" (click)="rate(true)">
+          {{localization.skip}}
+        </button>
+      </article>
+    } @else {
+      <p>{{thanks() ? localization.thanks : localization.wait}}</p>
+    }
+  }
+</main>

@@ -15,6 +15,8 @@ public sealed partial class QueueService
             (!d.Employee.HasValue || scope.Staff.Contains(d.Employee.Value))).OrderBy(d => d.Id).ToListAsync(ct);
         var deskIds = desks.Select(d => d.Id).ToArray();
         var services = scope.Positions.SelectMany(Catalog.For).Distinct().ToArray();
+        var issuedToday = await db.Visits.CountAsync(v => v.IssuedAt >= start &&
+            (v.Employee.HasValue ? scope.Staff.Contains(v.Employee.Value) : services.Contains(v.Service)), ct);
         var active = await Active.AsNoTracking().Where(v => v.Counter.HasValue && deskIds.Contains(v.Counter.Value)).ToListAsync(ct);
         var waiting = await db.Visits.AsNoTracking().Where(v => v.State == "waiting" && services.Contains(v.Service)).OrderBy(v => v.Sequence)
             .Select(v => new { v.Number, v.Service, v.IssuedAt }).ToListAsync(ct);
@@ -28,7 +30,7 @@ public sealed partial class QueueService
             waitSeconds = group.Average(v => (times[v.Id].Where(e => e.Action == "called").Min(e => e.At) - v.IssuedAt).TotalSeconds),
             serviceSeconds = group.Average(v => (v.End - times[v.Id].Where(e => e.Action == "start").Max(e => e.At)).TotalSeconds),
             ratings = group.Count(v => v.Score.HasValue), score = group.Average(v => v.Score) }).ToArray();
-        return new { serverTime = now, waiting, daily, desks = desks.Select(d => {
+        return new { serverTime = now, issuedToday, waiting, daily, desks = desks.Select(d => {
             var v = active.Find(a => a.Counter == d.Id);
             return new { counter = d.Id, d.Position, d.Employee, d.Locked, d.Revision, services = d.Services ?? Catalog.For(d.Position),
                 state = v?.State ?? (d.Locked ? "locked" : d.Employee == null ? "closed" : "idle"), number = v?.Number, service = v?.Service, calledAt = v?.CalledAt };

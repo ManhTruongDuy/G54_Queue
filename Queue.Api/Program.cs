@@ -60,7 +60,7 @@ var devices = app.MapGroup("/devices/{counter:int}").AddEndpointFilter(async (ct
         return Results.Unauthorized();
     return await next(ctx);
 });
-devices.MapGet("/rating", async (int counter, QueueService s, CancellationToken ct) => Results.Json(await s.Prompt(counter, ct)));
+devices.MapGet("/rating", async (int counter, QueueService s, CancellationToken ct) => (await s.Prompt(counter, ct) is { } prompt ? Results.Json(prompt) : Results.Text("null", "application/json")));
 devices.MapPost("/rating", (int counter, Feedback f, QueueService s, CancellationToken ct) => s.Rate(counter, f, ct));
 app.MapGet("/internal/counters/{employee:guid}", (Guid employee, QueueService s, CancellationToken ct) => s.State(employee, ct));
 app.MapPost("/internal/commands", (DeskCommand cmd, QueueService s, CancellationToken ct) => s.Command(cmd, ct));

@@ -1,6 +1,7 @@
 {
   "translations": {
     "vi": {
+      "language": "Ngôn ngữ",
       "kiosk": "Lấy số giao dịch",
       "board": "Mời khách đến quầy",
       "rating": "Đánh giá phục vụ",
@@ -35,6 +36,7 @@
       }
     },
     "en": {
+      "language": "Language",
       "kiosk": "Get a ticket",
       "board": "Now serving",
       "rating": "Rate your visit",
